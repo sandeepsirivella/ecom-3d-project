@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  # The missing Database Service
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: always
+
+  auth-service:
+    build: ./backend/auth-service
+    ports: ["5001:5001"]
+    env_file: ./backend/auth-service/.env
+    depends_on:
+      - mongo
+    restart: always
+
+  product-service:
+    build: ./backend/product-service
+    ports: ["5002:5002"]
+    volumes: ["./backend/uploads:/app/uploads"]
+    env_file: ./backend/product-service/.env
+    depends_on:
+      - mongo
+    restart: always
+
+  order-service:
+    build: ./backend/order-service
+    ports: ["5003:5003"]
+    env_file: ./backend/order-service/.env
+    depends_on:
+      - mongo
+    restart: always
+
+  frontend:
+    build: ./frontend
+    ports: ["80:80"]
+    restart: always
+
+volumes:
+  mongo-data:
